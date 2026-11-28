@@ -19,7 +19,11 @@ JSON file doesn't exist yet
 
 ## One small change ##
 I would change the error message on lines 367 and 369 from being PNG and JPG specific to be: "The selected file is not a valid image. Select another image." so that users do not see the PNG and JPG specific message and assume each are the only acceptable image type. I would touch the lines with messages for the users to be more specific about what users read.
-## The commit ##
 
+## The commit ##
+https://github.com/karenyoung29/karenbryceproject/commit/b72dcb769ee64bae59875aa093aeaffb6ce38ae3
 
 ## Looking back at HW5 ##
+In HW5, the AI review found that the parameters for searching the API searched for all instances of the input in the database and not just the artist title, which was the goal. I would spot it next time by checking the parameters and seeing which exact data it searches through and if it fits my design goals.
+
+Yes, my project would have the same kind of problem, especially with the tag search in Last.FM. A tag input by the user (ex. pink), would search for music by the artist, P!nk, rather than vibes but this could be intentional depending on the goal of the user. 
