@@ -8,7 +8,7 @@ A user can upload an image and receive a playlist curating to that image vibes
 ![flow5](<flow5.png>)
 
 ## Flow Diagram ##
-![user flow](<../HW6 Flow.jpg>)
+![user flow](<userflowdiagram.jpeg>)
 
 ## What Works ##
 What works now is the user can upload their image, the Gemini API analyzes the image and returns the AI generated mood tags, the user can edit the mood tags, and get their playlist. They can also see their playlists that are saved.
