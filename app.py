@@ -14,7 +14,7 @@ from werkzeug.utils import secure_filename
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-PLAYLISTS_DIR = ROOT_DIR / "playlists"
+PLAYLISTS_FILE = ROOT_DIR / "playlists.json"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_TAGS = 6
 LASTFM_URL = "https://ws.audioscrobbler.com/2.0/"
@@ -285,7 +285,7 @@ PAGE = r"""
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not make a playlist.");
         renderPlaylist(result);
-        setStatus(`Saved your playlist as ${result.id}.json`);
+        setStatus("Saved your playlist");
       } catch (error) {
         setStatus(error.message, true);
       } finally {
@@ -529,20 +529,32 @@ def get_playlist_songs(tags: list[str]) -> list[dict[str, str]]:
     return songs
 
 
+def load_playlists() -> list[dict[str, object]]:
+    # Returns every saved playlist from playlists.json, oldest first
+    if not PLAYLISTS_FILE.exists():
+        return []  # No playlists have been saved yet
+    with PLAYLISTS_FILE.open("r", encoding="utf-8") as playlists_file:
+        return json.load(playlists_file)
+
+
+def write_playlists(playlists: list[dict[str, object]]) -> None:
+    # Overwrites playlists.json with the full list of playlists
+    with PLAYLISTS_FILE.open("w", encoding="utf-8") as playlists_file:
+        json.dump(playlists, playlists_file, ensure_ascii=False, indent=2)
+        playlists_file.write("\n")
+
+
 def save_playlist(image_name: str, tags: list[str], songs: list[dict[str, str]]) -> dict[str, object]:
-    playlist_id = uuid.uuid4().hex
     playlist = {
-        "id": playlist_id,
+        "id": uuid.uuid4().hex,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "image_name": image_name,
         "tags": tags,
         "songs": songs,
     }
-    PLAYLISTS_DIR.mkdir(parents=True, exist_ok=True)
-    playlist_path = PLAYLISTS_DIR / f"{playlist_id}.json"
-    with playlist_path.open("x", encoding="utf-8") as playlist_file:
-        json.dump(playlist, playlist_file, ensure_ascii=False, indent=2)
-        playlist_file.write("\n")
+    playlists = load_playlists()  # Load
+    playlists.append(playlist)  # Change: new playlist goes at the end of the list
+    write_playlists(playlists)  # Save
     return playlist
 
 
@@ -596,14 +608,15 @@ def create_playlist():
 
 @app.get("/playlists")
 def list_playlists():
-    saved_playlists: list[dict[str, object]] = []
-    if PLAYLISTS_DIR.is_dir():
-        for playlist_path in sorted(PLAYLISTS_DIR.glob("*.json"), reverse=True):
-            try:
-                saved_playlists.append(json.loads(playlist_path.read_text(encoding="utf-8")))
-            except json.JSONDecodeError:
-                app.logger.exception("Could not read saved playlist %s", playlist_path.name)
-    return render_template_string(PLAYLISTS_PAGE, playlists=saved_playlists)
+    # Always show the page, even if playlists.json is damaged or can't be opened
+    try:
+        saved_playlists = load_playlists()  # Reads playlists.json with json.load; newest playlists are at the end
+        read_error = not isinstance(saved_playlists, list)  # The file should hold a list of playlists
+    except (OSError, ValueError):  # ValueError covers json.JSONDecodeError
+        read_error = True
+    if read_error:
+        saved_playlists = []
+    return render_template_string(PLAYLISTS_PAGE, playlists=saved_playlists, read_error=read_error)
 
 
 PLAYLISTS_PAGE = r"""
@@ -626,8 +639,15 @@ PLAYLISTS_PAGE = r"""
 <body>
   <p><a href="/">← Make a playlist</a></p>
   <h1>Your playlists</h1>
-  {% if playlists %}
+  {% if read_error %}
+    <p>Your saved playlists couldn't be read.</p>
+  {% elif playlists %}
     {% for playlist in playlists %}
+      {% if playlist is not mapping %}
+      <article>
+        <p>This playlist couldn't be read.</p>
+      </article>
+      {% else %}
       <article>
         <h2>{{ playlist.image_name }}</h2>
         <p>Tags: {{ playlist.tags | join(", ") }}</p>
@@ -638,6 +658,7 @@ PLAYLISTS_PAGE = r"""
         </ul>
         <small>Created {{ playlist.created_at }}</small>
       </article>
+      {% endif %}
     {% endfor %}
   {% else %}
     <p>No playlists yet. Choose an image to get started.</p>
