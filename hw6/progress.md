@@ -8,19 +8,19 @@ A user can upload an image and receive a playlist curating to that image vibes
 ![flow5](<flow5.png>)
 
 ## Flow Diagram ##
-# TODO
+![user flow](<../HW6 Flow.jpg>)
 
 ## What Works ##
-# TODO
+What works now is the user can upload their image, the Gemini API analyzes the image and returns the AI generated mood tags, the user can edit the mood tags, and get their playlist. They can also see their playlists that are saved.
 
 ## What's Left ##
-# TODO
 Prioritized
 - Interface Design
-- 
+- Small tweaks (better error messages, UI feedback, letting users choose to save playlist or not)
+- Make button feedback better
 
 ## Design Decision ##
-# TODO
+A design decision we chose to go with was that when a user clicks 'x' on a tag, it just deletes it. In P2 we had it so that the tags would just be unselected, but now it gets deleted. This clears clutter for the users and makes it simpler to distinguish wanted versus unwanted tags.
 
 ## Test Plan ##
 We will conduct three in-person usability testing sessions between November 30 and December 4, 2026 (completing all testing before December 4, 2026 EOD so we have time to fix bugs and refine the interface before the final project deadline). The three people will be students that we know and reach out to who fit our target audience. Each session will last approximately 15–20 minutes on campus using a laptop running the web application.
