@@ -1,6 +1,5 @@
 # Context for Copilot
 
-
 ## Who we are
 We're a pair of design students in HCDE 310, learning Python and Flask.
 
@@ -17,10 +16,7 @@ We prefer AI to generate code in manageable sections, focusing on one feature or
 ## Our project
 Our project is a music discovery app that generates personalized playlists based on an uploaded image, using its visual aesthetics, mood, and atmosphere to curate a unique music experience. Our target audience is music listeners who enjoy discovering new songs and want to explore music through visual inspiration rather than traditional searches. We will use the Google Gemini API to analyze images and identify aesthetic elements, and the Last.fm API to find songs that match those characteristics. Both APIs offer free access with limitations: Gemini has free-tier rate and usage limits, while Last.fm requires an API key and has usage restrictions without a clearly published universal rate limit.
 
-
-## Not decided yet
-- How output is shown
-- How users interact with output
+Before generating playlist song recommendations, users see the AI-generated mood tags as editable tags where they can remove tags or add their own to steer the playlist's vibe. Once generated, the output is displayed as a structured tracklist showing each song's title, artist, a direct Last.fm link to listen, and the specific mood tag that matched it, while automatically saving the playlist as a JSON file so users can revisit past playlists on a dedicated saved playlists page.
 
 
 ## Wrap up
