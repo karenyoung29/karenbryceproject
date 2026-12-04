@@ -1,20 +1,47 @@
 # Audience
-the specific group, and the problem they have
-We plan to test our app with three University of Washington students who regularly listen to music and enjoy discovering new songs.
-- UW student who frequently listens to music
-- UW student interested in aesthetics and mood boards
-- UW student who enjoys creating playlists
-We will reach out to these students through text messages and schedule in-person usability testing sessions during the week of November 30, 2026. During testing, we will observe how easily they can upload an image, adjust the AI-generated mood tags, and generate a playlist that matches their intended aesthetic.
+Moment Music is built for University of Washington students who regularly listen to music, curate playlists, and care about visual aesthetics or mood boards (such as students studying, commuting, or relaxing who want a soundtrack that fits a specific vibe).
 
-# What they get
-what your project gives them that they can't get from your sources in separate tabs, or from an app that already exists
+Traditional music discovery tools rely on text searches, existing artists, or broad genre labels, which makes it difficult to translate a visual mood, atmosphere, or aesthetic moment (like a rainy Seattle evening, a photo from a walk, or a mood-board image) into a cohesive playlist without manually guessing keywords and hunting for tracks one by one.
+
+
+# What They Get
+Our app bridges that gap by turning an inspiration image into editable mood tags and a ready-to-explore Last.fm playlist. Moment Music connects visual inspiration directly to music discovery in a single workflow, turning an uploaded image into editable mood tags, pulling Last.fm tracks labeled with the tag that matched each song, and automatically saving timestamped playlists to view later so that students don't have to copy prompts, tags, and track links across separate tabs or rely on existing apps that separate mood boards from searchable, tag-steerable song lists.
 
 # Design Choices
-where it lives (web page, chat, email, a screen, something physical), when it acts, what it remembers, and what happens when things go wrong (the API is down, it finds nothing, the user makes a mistake)
+Moment Music lives as a Flask web application in the browser, featuring a main creation home page and a saved-playlists view backed by Python routes that communicate with the Google Gemini and Last.fm APIs. It acts when a user loads a page, submits an image for mood analysis, or confirms their edited tags to generate a playlist, pausing in between so the user can review and adjust the AI-suggested tags in the browser. It remembers completed playlists by saving them as JSON files, storing each playlist's id, created_at timestamp, image_name, confirmed tags, and track list (name, artist, url, and matched_tag), while holding active upload and tag edits temporarily in the browser during a session.
+
+When things go wrong, the app handles failures instead of crashing. User mistakes such as missing uploads, non-JPG/PNG files, oversized images (over 10 MB), invalid file headers, or empty tag lists trigger a 400 Bad Request response with messages. Missing API keys return 503 Service Unavailable. External API outages, timeouts, or unreadable responses raise an APIError (502 Bad Gateway). If incomplete track entries are filtered out or Gemini/Last.fm returns too few valid tags or distinct songs (fewer than 5), the app surfaces a clear message prompting the user to adjust their tags or try again.
+
 
 # Technical Choices
-your two outside resources, your depth item, and what you save in JSON
+Our app uses Google Gemini API and Last.fm API as its two outside resources, pairs an AI step with a human check as its depth item, and saves each song's name, artist, URL, and matched tag (alongside playlist metadata like id, created_at, image_name, and tags) in JSON. When a user uploads an inspiration image, Gemini analyzes the visual mood and suggests editable mood tags. Then, the user can add, remove, or refine those tags before generating the playlist so human judgment shapes the result rather than leaving it solely to automation. Once the user confirms the tags, Last.fm fetches matching tracks, and the app stores each recommended song's name, artist, url, and matched_tag in JSON so the playlist can be revisited later.
+
+## How To Run
 How to run it: numbered steps from a fresh clone (with requirements.txt and .env.example in the repo). Deployed? Add the URL.
+
+1. Clone the repository and enter the folder:
+git clone <https://github.com/karenyoung29/karenbryceproject>
+cd <karenbryceproject>
+
+2. Create and activate a virtual environment in the interactive terminal:
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+3. Install requirements:
+pip install -r requirements.txt
+
+4. Copy .env.example to .env (or key.env) and add your API keys:
+Copy-Item .env.example .env
+
+5. Then set inside .env:
+# GeminiKey=your_gemini_api_key_here
+# LastFmKey=your_lastfm_api_key_here
+
+6. Start the Flask app:
+python app.py
+
+7. Open http://127.0.0.1:5000 in your browser.
+
 
 # What's hand-written vs. AI-generated: 
 a one-sentence summary and a link to your P3/ai_use.md with more details.
