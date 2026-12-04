@@ -43,14 +43,18 @@ python app.py
 7. Open http://127.0.0.1:5000 in your browser.
 
 
-# What's hand-written vs. AI-generated: 
+# Hand-Written vs. AI-Generated
+## TODO! 
 a one-sentence summary and a link to your P3/ai_use.md with more details.
 
-# Limitations and next steps: 
-be honest; this is a sign you know your project, not a weakness.
-
 # Limitations
+## TODO!
 2–4 things it doesn't do well yet, and why. Think about: data (an API with gaps, rate limits, only one city), people (who it doesn't work for yet), and failures you know about but didn't fix. Example: "The trail API has no data outside Washington, so the app only works for local hikes."
 
 # Next steps
+## TODO!
 the 2–3 changes you'd make next, most important first, and what each would fix. At least one should come from your testing with people. Example: "Testers didn't notice the save button, so we'd move it next to each result."
+
+
+# Demo Video
+## TODO!
