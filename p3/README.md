@@ -54,8 +54,6 @@ A lot of the routes and functions were written by AI and we just tweaked stuff l
 The Last.FM API now needs a payment for the API key when it used to be free so it now costs money to keep this app running. Additionally, the Gemini API counts rate limits as shared by the whole project on the free tier, so everyone who uses the service is adding to the shared rate limit. There is also no way to export a playlist out of this project, which limits ease of use.
 
 # Next steps
-## TODO!
-the 2–3 changes you'd make next, most important first, and what each would fix. At least one should come from your testing with people. Example: "Testers didn't notice the save button, so we'd move it next to each result."
 
 One thing we’d change would be to make the header stay at the top when you scroll. This would fix being confused about where the playlists route is. Another change we'd make is adding some sort of functionality to export playlists because of some feedback we got from testers asking for it.
 

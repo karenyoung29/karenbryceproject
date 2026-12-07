@@ -4,7 +4,7 @@ We tested our app with three University of Washington students who regularly lis
 - UW student interested in aesthetics and mood boards
 - UW student who enjoys creating playlists
 
-We had the testers choose an inspiration image that represents a mood or aesthetic, create mood tags, create a playlist, and view saved playlists. We saw that the same tags on different images recommended the same songs so [we decided to randomly generate the songs within each tag.]
+We had the testers choose an inspiration image that represents a mood or aesthetic, create mood tags, create a playlist, and view saved playlists. We decided to change the UI to be more retro, cassette themed because our testers said our layout looked very basic and AI generated so we wanted the app to have more personality.
 
 
 # Run check
