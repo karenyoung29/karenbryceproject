@@ -1,48 +1,206 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music Moment - music from a moment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=VT323&display=swap">
   <style>
+    /* ==========================================================================
+       Page base: warm wood, like a shelf of tapes
+       ========================================================================== */
     :root {
-      color-scheme: light;
       font-family: "Segoe UI", Arial, sans-serif;
       color: #252b2a;
-      background: #f3f1e9;
       font-synthesis: none;
+      --wood-light: #a8692f;
+      --wood-dark: #6e4019;
+      --paper: #f6efdc;
+      --glow-1: #ffb347;   /* step 1: amber */
+      --glow-2: #5ee7ff;   /* step 2: cyan */
+      --glow-3: #ff6fae;   /* step 3: pink */
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 11px),
+        linear-gradient(var(--wood-light), var(--wood-dark));
+      background-attachment: fixed;
+    }
+
+    /* ---------- Top bar ---------- */
     header {
       display: flex; justify-content: space-between; align-items: center;
-      max-width: 1080px; margin: auto; padding: 26px 28px;
+      padding: 16px 24px;
+      background: rgba(20, 12, 6, 0.85);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     }
-    .brand { color: #253e38; font-size: 1.15rem; font-weight: 750; letter-spacing: .04em; }
-    header a { color: #52635c; text-decoration: none; font-size: .92rem; }
-    main { max-width: 1080px; margin: 18px auto 80px; padding: 0 28px; }
-    .intro { max-width: 660px; margin: 0 auto 34px; text-align: center; }
-    .eyebrow { color: #8a6743; font-size: .75rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
-    h1 { margin: 10px 0; color: #253e38; font-family: Georgia, serif; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 500; }
-    .intro p { color: #67736d; line-height: 1.65; }
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .panel {
-      min-width: 0; padding: 24px; border: 1px solid #e5e0d4; border-radius: 18px;
-      background: #fffefa; box-shadow: 0 12px 35px #3142380b;
+    .brand { color: #fff3dc; font-size: 1.15rem; font-weight: 750; letter-spacing: .04em; }
+    header a { color: #f3d9b0; text-decoration: none; font-size: .92rem; }
+    header a:hover { text-decoration: underline; }
+
+    /* ---------- Intro text above the wall ---------- */
+    .intro { max-width: 700px; margin: 0 auto; padding: 22px 24px 8px; text-align: center; color: #fff3dc; }
+    .eyebrow { color: #ffd9a0; font-size: .75rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+    .intro h1 { margin: 8px 0; font-family: Georgia, serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 500; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+    .intro p { margin: 0; color: #f3dcbc; line-height: 1.5; }
+
+    /* ==========================================================================
+       Cassette wall: rows of tape cases on wooden shelves
+       ========================================================================== */
+    .wall {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      column-gap: 22px; row-gap: 12px;          /* the wood showing between cases */
+      max-width: 1180px; margin: 18px auto 60px; padding: 14px 18px;
     }
-    .step-title { display: flex; gap: 10px; align-items: center; margin: 0 0 16px; color: #30483e; font-size: 1rem; }
-    .step-number {
-      display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%;
-      background: #e8eee8; color: #3c6557; font-size: .8rem;
+
+    /* One tape case seen from the spine: dark plastic with a label inside */
+    .case {
+      position: relative; height: 58px; padding: 7px 8px;
+      border: 0; border-radius: 4px;
+      background: linear-gradient(#34343a, #141416 55%, #26262b);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),  /* top edge highlight */
+        0 4px 0 #3d230d,                          /* shelf lip under the case */
+        0 6px 8px rgba(0, 0, 0, 0.45);
+      font: inherit; text-align: left;
     }
+    /* Glossy plastic sheen over the label */
+    .case::after {
+      content: ""; position: absolute; inset: 0; border-radius: 4px; pointer-events: none;
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.22), transparent 38%, transparent 70%, rgba(255, 255, 255, 0.08));
+    }
+    .label {
+      display: flex; flex-direction: column; justify-content: center;
+      height: 100%; padding: 0 12px; border-radius: 2px;
+      overflow: hidden; white-space: nowrap;
+    }
+    .label b, .label small { overflow: hidden; text-overflow: ellipsis; }
+    .label small { font-size: .68rem; letter-spacing: .06em; opacity: .85; }
+
+    /* ---------- Label styles (made-up tapes, no real brands) ---------- */
+    .s-cream  .label { background: #efe3c4; color: #3a3226; font-family: "Courier New", monospace; }
+    .s-cream  .label b { font-weight: 400; letter-spacing: .08em; }
+    .s-white  .label { background: #f4f2ee; color: #c0392b; font-family: Georgia, serif; }
+    .s-white  .label b { font-size: 1.15rem; letter-spacing: .02em; }
+    .s-navy   .label { background: linear-gradient(#1d2d5c, #13204a); color: #fff; font-family: Arial, sans-serif; }
+    .s-navy   .label b { letter-spacing: .04em; }
+    .s-blue   .label { background: linear-gradient(#3f8ee0, #1d5fb0); color: #fff; font-family: Arial, sans-serif; }
+    .s-black  .label { background: #121212; color: #f5c542; font-family: Georgia, serif; }
+    .s-black  .label b { font-size: 1.1rem; letter-spacing: .12em; }
+    .s-red    .label { background: linear-gradient(#e0532d, #b93515); color: #fff; font-family: Arial, sans-serif; }
+    .s-hand   .label { background: #f2e6c8; color: #2b3b6e; font-family: "Permanent Marker", cursive; }
+    .s-hand   .label b { font-weight: 400; font-size: 1rem; }
+    .s-hand   .label::after {   /* round color sticker on the right */
+      content: ""; position: absolute; right: 18px; top: 50%; width: 18px; height: 18px;
+      border-radius: 50%; transform: translateY(-50%); background: var(--dot, #f06a1d);
+    }
+    /* Empty clear case: you see the cassette shell with its two holes */
+    .s-shell .label { background: linear-gradient(#e9e9e6, #c9c9c4); position: relative; }
+    .s-shell .label::before,
+    .s-shell .label::after {
+      content: ""; position: absolute; top: 34%; width: 16%; height: 32%;
+      border-radius: 3px; background: #2a2a2a;
+    }
+    .s-shell .label::before { left: 22%; }
+    .s-shell .label::after { right: 22%; }
+
+    /* ==========================================================================
+       The three input tapes: glowing, lift on hover, open on click
+       ========================================================================== */
+    .case.step {
+      cursor: pointer; z-index: 1;
+      transition: transform .2s ease;
+      animation: glow 2.6s ease-in-out infinite;
+    }
+    .case.step .label {
+      background: #fff8e6; color: #241a10;
+      font-family: "VT323", monospace; font-size: 1.45rem; letter-spacing: .06em;
+    }
+    .case.step .label small { font-family: "Segoe UI", Arial, sans-serif; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #6b5a44; }
+    .step-1 { --glow: var(--glow-1); }
+    .step-2 { --glow: var(--glow-2); }
+    .step-3 { --glow: var(--glow-3); }
+    /* Glow: a colored ring plus soft light that gently pulses */
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 2px var(--glow), 0 0 14px 2px var(--glow), 0 4px 0 #3d230d; }
+      50%      { box-shadow: 0 0 0 2px var(--glow), 0 0 28px 8px var(--glow), 0 4px 0 #3d230d; }
+    }
+    /* Hover / keyboard focus: the tape slides out toward you and glows brighter */
+    .case.step:hover, .case.step:focus-visible {
+      transform: translateY(-5px) scale(1.05);
+      outline: none;
+      animation: none;
+      box-shadow: 0 0 0 3px var(--glow), 0 0 40px 12px var(--glow), 0 10px 14px rgba(0, 0, 0, .5);
+    }
+
+    /* ==========================================================================
+       Pop-out window (the tape is pulled off the shelf and opens into it)
+       ========================================================================== */
+    /* Dims the wall behind the window */
+    .dimmer {
+      position: fixed; inset: 0; z-index: 5;
+      background: rgba(15, 8, 3, 0.6);
+      opacity: 0; pointer-events: none;
+      transition: opacity .45s ease;
+    }
+    .dimmer.on { opacity: 1; }
+
+    /* The <dialog> covers the whole screen and is see-through */
+    .stage {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      max-width: none; max-height: none; margin: 0; padding: 0;
+      border: 0; background: transparent; overflow: hidden;
+    }
+    .stage::backdrop { background: transparent; }
+
+    /* The window, centered on screen */
+    .window {
+      position: absolute; inset: 0; margin: auto;
+      width: min(560px, calc(100% - 28px));
+      height: fit-content; max-height: calc(100% - 40px);
+      display: flex; flex-direction: column;
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: 0 0 0 3px var(--glow, #ffb347), 0 0 30px var(--glow, #ffb347), 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .window-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px 10px 20px; border-bottom: 1px solid #e3d8bd;
+    }
+    .window-bar h2 { margin: 0; font: 1.7rem "VT323", monospace; letter-spacing: .06em; color: #241a10; }
+    .window-close {
+      width: 34px; height: 34px; border: 0; border-radius: 50%;
+      background: transparent; color: #241a10; font: 1.8rem/1 "VT323", monospace; cursor: pointer;
+    }
+    .window-close:hover, .window-close:focus-visible { background: #e9dfc4; outline: none; }
+    .window-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 6px; }
+    .window-foot { padding: 0 22px 14px; }
+
+    /* An empty slot left behind while its tape is pulled out */
+    .case.step.out { animation: none; box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8); background: #120c07; }
+    .case.step.out > * { visibility: hidden; }
+
+    /* The copy of the tape that travels between the shelf and the window */
+    .flying-tape {
+      position: fixed; z-index: 10; margin: 0;
+      pointer-events: none; animation: none;
+      background-image: none;           /* solid color so it can fade to paper */
+      background-color: #1e1e21;
+      transform-origin: center;
+    }
+
+    /* ---------- Step contents (same controls as before) ---------- */
     .upload-box {
       display: grid; min-height: 214px; place-items: center; overflow: hidden;
-      border: 1.5px dashed #b7c3b9; border-radius: 13px; background: #f8f8f2; text-align: center;
+      border: 1.5px dashed #b7a98a; border-radius: 13px; background: #fbf7ea; text-align: center; cursor: pointer;
     }
     .upload-box img { display: none; width: 100%; height: 214px; object-fit: cover; }
-    .upload-prompt { padding: 24px; color: #69756e; line-height: 1.6; }
-    .upload-prompt strong { display: block; margin-bottom: 5px; color: #344b40; }
+    .upload-prompt { padding: 24px; color: #6d6455; line-height: 1.6; }
+    .upload-prompt strong { display: block; margin-bottom: 5px; color: #3e3424; }
     input[type=file] { display: none; }
     .button, .file-button {
       display: inline-flex; min-height: 42px; align-items: center; justify-content: center;
@@ -51,8 +209,8 @@
     }
     .button:hover, .file-button:hover { background: #29493d; }
     .button:disabled { cursor: wait; opacity: .58; }
-    .button.secondary { border: 1px solid #d6ddd4; background: #fffefa; color: #355a4b; }
-    .button.secondary:hover { background: #f3f6f0; }
+    .button.secondary { border: 1px solid #d6cdb4; background: #fffdf5; color: #355a4b; }
+    .button.secondary:hover { background: #f3eedf; }
     .full { width: 100%; margin-top: 14px; }
     .hint { margin: 10px 0 0; color: #818981; font-size: .82rem; }
     .tag-list { display: flex; min-height: 72px; align-content: flex-start; flex-wrap: wrap; gap: 8px; }
@@ -62,32 +220,44 @@
     }
     .tag.user { background: #f4e9d8; color: #76552d; }
     .tag button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 1rem; }
-    .tag-note { margin: -5px 0 15px; color: #7d867e; font-size: .82rem; }
+    .tag-note { margin: 0 0 15px; color: #7a7262; font-size: .85rem; }
     .tag-entry { display: flex; gap: 8px; margin-top: 12px; }
     .tag-entry input {
-      min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #dce0d8;
+      min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #dcd3bc;
       border-radius: 9px; background: white; font: inherit;
     }
-    .playlist { margin-top: 22px; }
+    .playlist { margin-top: 6px; }
     .playlist:empty { display: none; }
     .playlist-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
     .playlist-heading h2 { margin: 0; color: #253e38; font-family: Georgia, serif; font-weight: 500; }
     .song-list { display: grid; gap: 8px; margin-top: 14px; }
     .song {
       display: flex; justify-content: space-between; gap: 14px; align-items: center;
-      padding: 12px 14px; border: 1px solid #ece8de; border-radius: 10px;
+      padding: 12px 14px; border: 1px solid #e6dcc4; border-radius: 10px; background: #fffdf6;
     }
     .song a { color: #304f43; font-weight: 650; text-decoration: none; }
     .song a:hover { text-decoration: underline; }
     .song small { display: block; margin-top: 3px; color: #7a837c; }
     .song-tag { flex: 0 0 auto; color: #806544; font-size: .78rem; }
-    .status { min-height: 22px; margin: 12px 0 0; color: #617168; font-size: .88rem; }
+    .status { min-height: 22px; margin: 12px 0 0; color: #5f6a62; font-size: .88rem; }
     .status.error { color: #a23e35; }
     .hidden { display: none !important; }
+
+    /* ---------- Phones: two columns, fewer tapes ---------- */
     @media (max-width: 780px) {
-      .steps { grid-template-columns: 1fr; }
+      .wall { grid-template-columns: repeat(2, 1fr); column-gap: 12px; padding: 10px 12px; }
+      .wall .case:nth-child(n + 25):not(.step) { display: none; }
+      .case { height: 52px; }
+      .case.step .label { font-size: 1.15rem; }
+      .label { padding: 0 8px; font-size: .85rem; }
+      .s-hand .label::after { right: 8px; width: 14px; height: 14px; }
       .upload-box, .upload-box img { min-height: 190px; height: 190px; }
-      main { margin-top: 4px; }
+    }
+
+    /* ---------- Reduced motion: no pulsing glow ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .case.step { animation: none; box-shadow: 0 0 0 2px var(--glow), 0 0 22px 6px var(--glow); }
+      .dimmer { transition: none; }  /* the tape pull-out is skipped: windows appear instantly */
     }
   </style>
 </head>
@@ -96,44 +266,91 @@
     <div class="brand">Music Moment</div>
     <a href="/playlists">Your playlists</a>
   </header>
-  <main>
-    <section class="intro">
-      <div class="eyebrow">A soundtrack for what you see</div>
-      <h1>Make a playlist from a moment.</h1>
-      <p>Share an image, shape its mood with a few tags, and find songs that feel like it.</p>
-    </section>
-    <section class="steps" aria-label="Playlist creation steps">
-      <article class="panel">
-        <h2 class="step-title"><span class="step-number">1</span> Choose an image</h2>
-        <label class="upload-box" for="image">
-          <span class="upload-prompt" id="upload-prompt">
-            <strong>Drop your inspiration here</strong>
-            or choose a JPG or PNG, up to 10 MB
-          </span>
-          <img id="preview" alt="Your selected inspiration image">
-        </label>
-        <input id="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
-        <button class="button full" id="analyze" type="button" disabled>Analyze image</button>
-        <p class="hint" id="image-name"></p>
-      </article>
-      <article class="panel">
-        <h2 class="step-title"><span class="step-number">2</span> Set the mood</h2>
-        <p class="tag-note">Here are the moods we thought of. Edit them as you like.</p>
-        <div class="tag-list" id="tags" aria-live="polite"></div>
-        <div class="tag-entry">
-          <input id="new-tag" type="text" maxlength="40" placeholder="Add a mood or genre" aria-label="New mood or genre">
-          <button class="button secondary" id="add-tag" type="button">Add</button>
-        </div>
-        <button class="button full" id="make-playlist" type="button" disabled>Make playlist</button>
-      </article>
-      <article class="panel">
-        <h2 class="step-title"><span class="step-number">3</span> Find your songs</h2>
-        <p class="tag-note">Your playlist will appear here, with links to Last.fm.</p>
-        <div id="playlist" class="playlist"></div>
-        <p class="status" id="status" role="status" aria-live="polite">Start by choosing an image.</p>
-      </article>
-    </section>
+
+  <section class="intro">
+    <div class="eyebrow">A soundtrack for what you see</div>
+    <h1>Make a playlist from a moment.</h1>
+    <p>Pull out the glowing tapes: share an image, shape its mood with a few tags, and find songs that feel like it.</p>
+  </section>
+
+  <!-- Cassette wall. Decorative tapes are made up; the three glowing ones are the steps. -->
+  {% set slots = [
+    ("s-cream", "SUNDAY MORNING", "side a  ·  side b"), ("s-navy", "NIGHT DRIVE", "VOL. 2"),
+    ("s-white", "Static & Soft", ""), ("s-shell", "", ""),
+    ("s-hand", "rainy window mix", ""), ("STEP", 1, ""),
+    ("s-blue", "SUMMER '89", "MIXED BY K."), ("s-black", "SLOW BLOOM", ""),
+    ("s-red", "ROAD TRIP", "DO NOT TAPE OVER"), ("s-cream", "STUDY TAPE #4", ""),
+    ("s-shell", "", ""), ("s-navy", "CITY LIGHTS", "LIVE"),
+    ("s-hand", "for the bus ride", ""), ("s-white", "Golden Hour", ""),
+    ("STEP", 2, ""), ("s-blue", "OCEAN AIR", "EXTENDED"),
+    ("s-black", "MIDNIGHT", ""), ("s-cream", "KITCHEN RADIO", "recorded off FM"),
+    ("s-red", "WORKOUT", "FAST SIDE"), ("s-shell", "", ""),
+    ("s-navy", "BEDROOM POP", "DEMO"), ("s-hand", "late june", ""),
+    ("STEP", 3, ""), ("s-white", "Paper Hearts", ""),
+    ("s-cream", "SNOW DAY", ""), ("s-blue", "NEON SKY", "B-SIDES"),
+    ("s-shell", "", ""), ("s-black", "VELVET", ""),
+    ("s-hand", "mom's car tape", ""), ("s-red", "LOUD & CLEAR", ""),
+    ("s-navy", "QUIET HOURS", "SIDE 2"), ("s-cream", "PARTY MIX 3", ""),
+    ("s-white", "Blue Note Days", ""), ("s-shell", "", ""),
+    ("s-blue", "FIRST SNOW", ""), ("s-hand", "sleepover songs", "")
+  ] %}
+  {% set steps = {1: ("CHOOSE AN IMAGE", "Step 1"), 2: ("SET THE MOOD", "Step 2"), 3: ("FIND YOUR SONGS", "Step 3")} %}
+  {% set dots = ["#f06a1d", "#2d8cf0", "#e2c21b", "#e0453a"] %}
+  <main class="wall" aria-label="Tape wall">
+    {% for style, title, sub in slots %}
+      {% if style == "STEP" %}
+      <button type="button" class="case step step-{{ title }}" data-step="{{ title }}" aria-haspopup="dialog">
+        <span class="label"><small>{{ steps[title][1] }}</small><b>{{ steps[title][0] }}</b></span>
+      </button>
+      {% else %}
+      <div class="case {{ style }}" aria-hidden="true" {% if style == "s-hand" %}style="--dot: {{ dots[loop.index % 4] }}"{% endif %}>
+        <span class="label">{% if title %}<b>{{ title }}</b>{% endif %}{% if sub %}<small>{{ sub }}</small>{% endif %}</span>
+      </div>
+      {% endif %}
+    {% endfor %}
   </main>
+
+  <!-- Pop-out window. One window; JS shows the section for the tape you clicked. -->
+  <div class="dimmer" id="dimmer"></div>
+  <dialog class="stage" id="stage" aria-labelledby="window-title">
+    <div class="window" id="window">
+      <div class="window-bar">
+        <h2 id="window-title">Choose an image</h2>
+        <button type="button" class="window-close" id="window-close" aria-label="Close">×</button>
+      </div>
+      <div class="window-body">
+        <section class="step-panel" data-panel="1">
+          <label class="upload-box" for="image">
+            <span class="upload-prompt" id="upload-prompt">
+              <strong>Drop your inspiration here</strong>
+              or choose a JPG or PNG, up to 10 MB
+            </span>
+            <img id="preview" alt="Your selected inspiration image">
+          </label>
+          <input id="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+          <button class="button full" id="analyze" type="button" disabled>Analyze image</button>
+          <p class="hint" id="image-name"></p>
+        </section>
+        <section class="step-panel" data-panel="2">
+          <p class="tag-note">Here are the moods we thought of. Edit them as you like.</p>
+          <div class="tag-list" id="tags" aria-live="polite"></div>
+          <div class="tag-entry">
+            <input id="new-tag" type="text" maxlength="40" placeholder="Add a mood or genre" aria-label="New mood or genre">
+            <button class="button secondary" id="add-tag" type="button">Add</button>
+          </div>
+          <button class="button full" id="make-playlist" type="button" disabled>Make playlist</button>
+        </section>
+        <section class="step-panel" data-panel="3">
+          <p class="tag-note">Your playlist will appear here, with links to Last.fm.</p>
+          <div id="playlist" class="playlist"></div>
+        </section>
+      </div>
+      <div class="window-foot">
+        <p class="status" id="status" role="status" aria-live="polite">Start by choosing an image.</p>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const imageInput = document.getElementById("image");
     const preview = document.getElementById("preview");
@@ -229,6 +446,7 @@
         tags = result.tags.map(name => ({name, source: "ai"}));
         renderTags();
         setStatus("Review the tags, then make your playlist.");
+        document.dispatchEvent(new CustomEvent("stepdone", {detail: 1}));
       } catch (error) {
         setStatus(error.message, true);
       } finally {
@@ -251,6 +469,7 @@
         if (!response.ok) throw new Error(result.error || "Could not make a playlist.");
         renderPlaylist(result);
         setStatus("Saved your playlist");
+        document.dispatchEvent(new CustomEvent("stepdone", {detail: 2}));
       } catch (error) {
         setStatus(error.message, true);
       } finally {
@@ -289,6 +508,151 @@
       });
       playlistBox.replaceChildren(heading, matchedTags, list);
     }
+  </script>
+
+  <script>
+    /* ==========================================================================
+       Tape pull-out animation and automatic step-to-step flow.
+       Open:  the tape slides out of its slot toward you, then flies to the
+              middle of the screen and grows into the window.
+       Close: the window shrinks back into a tape, flies to its slot and is
+              pushed back in.
+       When a step is finished, its tape is put back and the next one is
+              pulled out for the user.
+       ========================================================================== */
+    (() => {
+      const stage = document.getElementById("stage");
+      const win = document.getElementById("window");
+      const dimmer = document.getElementById("dimmer");
+      const title = document.getElementById("window-title");
+      const panels = document.querySelectorAll(".step-panel");
+      const titles = {1: "Choose an image", 2: "Set the mood", 3: "Find your songs"};
+      const PULL = 220;       // ms: tape slides out of / back into the slot
+      const FLY = 460;        // ms: tape travels to / from the window
+      const NEXT_DELAY = 700; // ms to wait after a step is done before moving on
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let openTape = null;    // the tape whose window is open
+      let busy = false;       // true while an animation is running
+
+      const tapeFor = (step) => document.querySelector(`.case.step[data-step="${step}"]`);
+      const px = (n) => `${n}px`;
+      const rectFrames = (r) => ({ left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height) });
+
+      /* ---------- Make the traveling copy of a tape ---------- */
+      function makeFlyingTape(tape, r) {
+        const copy = tape.cloneNode(true);
+        copy.classList.remove("out");
+        copy.classList.add("flying-tape");
+        copy.removeAttribute("data-step");
+        copy.setAttribute("aria-hidden", "true");
+        copy.tabIndex = -1;
+        Object.assign(copy.style, rectFrames(r));
+        copy.querySelector(".label").style.height = px(r.height - 14);   // label keeps its size
+        stage.append(copy);
+        return copy;
+      }
+
+      /* Keyframes from the slot to the window. Pulling out = tape comes toward
+         you (grows) and drops a little out of the slot, with a deeper shadow. */
+      function pullOutFrames(t, w, glow) {
+        const total = PULL + FLY, pulled = PULL / total;
+        return [
+          { offset: 0, ...rectFrames(t), transform: "translateY(0) scale(1)", borderRadius: "4px",
+            backgroundColor: "#1e1e21", boxShadow: `0 0 0 2px ${glow}, 0 0 14px 2px ${glow}` },
+          { offset: pulled, ...rectFrames(t), transform: "translateY(10px) scale(1.15)", borderRadius: "4px",
+            backgroundColor: "#1e1e21", boxShadow: `0 0 0 2px ${glow}, 0 22px 30px rgba(0,0,0,.6)` },
+          { offset: 1, ...rectFrames(w), transform: "translateY(0) scale(1)", borderRadius: "12px",
+            backgroundColor: "#f6efdc", boxShadow: `0 0 0 3px ${glow}, 0 24px 60px rgba(0,0,0,.6)` },
+        ];
+      }
+
+      /* ---------- Open: pull a tape out and turn it into the window ---------- */
+      async function openStep(tape) {
+        if (busy || stage.open) return;
+        busy = true;
+        openTape = tape;
+        const step = tape.dataset.step;
+        panels.forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== step));
+        title.textContent = titles[step];
+        const glow = getComputedStyle(tape).getPropertyValue("--glow").trim();
+        win.style.setProperty("--glow", glow);
+
+        tape.scrollIntoView({ block: "nearest" });
+        const t = tape.getBoundingClientRect();
+        stage.showModal();
+        dimmer.classList.add("on");
+
+        if (!reduceMotion.matches) {
+          win.style.opacity = "0";                    // hidden until the tape arrives
+          const w = win.getBoundingClientRect();
+          const copy = makeFlyingTape(tape, t);
+          tape.classList.add("out");                  // slot now looks empty
+          const total = PULL + FLY;
+          const label = copy.querySelector(".label");
+          label.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: total, fill: "forwards" });
+          await copy.animate(pullOutFrames(t, w, glow), { duration: total, easing: "ease-in-out", fill: "forwards" }).finished;
+          win.style.opacity = "";
+          await win.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 }).finished;
+          copy.remove();
+        } else {
+          tape.classList.add("out");
+        }
+        busy = false;
+      }
+
+      /* ---------- Close: shrink the window into the tape and push it back ---------- */
+      async function closeStep() {
+        if (busy || !stage.open) return;
+        busy = true;
+        const tape = openTape;
+        if (!reduceMotion.matches) {
+          const w = win.getBoundingClientRect();
+          tape.scrollIntoView({ block: "nearest" });
+          const t = tape.getBoundingClientRect();
+          const glow = win.style.getPropertyValue("--glow");
+          const copy = makeFlyingTape(tape, w);
+          const label = copy.querySelector(".label");
+          label.style.height = px(t.height - 14);
+          await win.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).finished;
+          dimmer.classList.remove("on");
+          const total = PULL + FLY;
+          label.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], { duration: total, fill: "forwards" });
+          // The same path as opening, played backwards
+          await copy.animate(pullOutFrames(t, w, glow).reverse().map((f) => ({ ...f, offset: 1 - f.offset })),
+            { duration: total, easing: "ease-in-out", fill: "forwards" }).finished;
+          copy.remove();
+          win.getAnimations().forEach((a) => a.cancel());
+        } else {
+          dimmer.classList.remove("on");
+        }
+        tape.classList.remove("out");                 // tape is back in its slot
+        stage.close();
+        tape.focus({ preventScroll: true });
+        busy = false;
+      }
+
+      /* ---------- Automatic flow: when a step is done, move to the next tape ---------- */
+      document.addEventListener("stepdone", (event) => {
+        const finished = event.detail;
+        const next = tapeFor(finished + 1);
+        if (!next) return;
+        setTimeout(async () => {
+          if (stage.open && openTape !== tapeFor(finished)) return;   // user moved on to another step
+          if (stage.open) await closeStep();
+          await openStep(next);
+        }, NEXT_DELAY);
+      });
+
+      /* ---------- Wire up tapes and close controls ---------- */
+      document.querySelectorAll(".case.step").forEach((tape) => {
+        tape.addEventListener("click", () => openStep(tape));
+      });
+      document.getElementById("window-close").addEventListener("click", closeStep);
+      // Esc closes with the animation instead of instantly
+      stage.addEventListener("cancel", (event) => { event.preventDefault(); closeStep(); });
+      // Clicking outside the window (on the dimmed area) closes it
+      stage.addEventListener("click", (event) => { if (event.target === stage) closeStep(); });
+    })();
   </script>
 </body>
 </html>
