@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Saved playlists page: retro cassette / camcorder viewfinder look
+   ========================================================================== */
+
+/* ---------- Colors and sizes used throughout ---------- */
+:root {
+  --bg: #0b0c0b;            /* near-black viewfinder */
+  --hud: #e9f1e4;           /* overlay text color */
+  --rec-red: #ff3b30;       /* REC dot */
+  --paper: #e8d1a1;         /* cream, sampled from the cassette label */
+  --ink: #1f2638;           /* dark pen ink on the label */
+  --gold-top: #a17a3a;      /* gold band, sampled from the image (top) */
+  --gold-bottom: #5f461b;   /* gold band, sampled from the image (bottom) */
+  --lime: #8ab838;          /* green of the "90", sampled from the image */
+  --stamp-red: #a8322a;     /* matched-tag stamp ink */
+  --tape-w: 420px;          /* cassette width on desktop */
+}
+
+/* ---------- Page base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  padding: 12px 0 72px;     /* room for the corner overlay text */
+  background: var(--bg);
+  color: var(--hud);
+  font: 22px "VT323", ui-monospace, monospace;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- CRT effect: scanlines + vignette + faint flicker ---------- */
+.crt {
+  position: fixed; inset: 0; z-index: 50;
+  pointer-events: none;     /* clicks pass through to the page */
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  animation: flicker 4s infinite steps(1);
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 0.94; }
+  49% { opacity: 1; }
+  83% { opacity: 0.96; }
+}
+
+/* ---------- Tape tracking line: a band of static rolling top to bottom ----------
+   Sits behind the content (nav and main are raised above it below). */
+.tracking-line {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 0;
+  height: 70px;
+  pointer-events: none;
+  background:
+    /* thin bright line in the middle of the band */
+    linear-gradient(to bottom, transparent 46%, rgba(233, 241, 228, 0.22) 50%, transparent 54%),
+    /* broken horizontal streaks, like tape noise */
+    repeating-linear-gradient(to right,
+      rgba(233, 241, 228, 0.08) 0 22px, transparent 22px 31px,
+      rgba(233, 241, 228, 0.05) 31px 70px, transparent 70px 84px),
+    /* soft glow that fades out above and below */
+    linear-gradient(to bottom, transparent, rgba(233, 241, 228, 0.07) 50%, transparent);
+  filter: blur(0.5px);
+  animation: tracking-roll 7s linear infinite;
+}
+@keyframes tracking-roll {
+  from { transform: translateY(-80px); }
+  to   { transform: translateY(100vh); }
+}
+nav.back, main { position: relative; z-index: 1; }   /* content above the line */
+
+/* ---------- Viewfinder corner text ---------- */
+.corner {
+  position: fixed; z-index: 40;
+  font-size: 26px; letter-spacing: 0.08em;
+  text-shadow: 0 0 6px rgba(233, 241, 228, 0.35);
+  /* dark backing keeps the text readable when the J-card scrolls under it */
+  padding: 0 6px; border-radius: 2px;
+  background: rgba(11, 12, 11, 0.72);
+}
+.corner-tl { top: 18px; left: 22px; }
+.corner-tr { top: 18px; right: 22px; }
+.corner-bl { bottom: 18px; left: 22px; }
+.corner-br { bottom: 18px; right: 22px; }
+/* Red dot drawn in CSS so it shows in any font */
+.rec-dot {
+  display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.15em;
+  border-radius: 50%; background: var(--rec-red);
+  box-shadow: 0 0 6px var(--rec-red);
+  animation: blink 1.6s infinite steps(1);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- Music Moment logo, centered between the top corners ---------- */
+.logo { position: relative; z-index: 1; text-align: center; }
+.logo img { height: 72px; width: auto; border-radius: 4px; vertical-align: top; }
+
+/* ---------- "← Make a playlist" link ---------- */
+.back { padding: 0 22px; }
+.back a { color: var(--hud); text-decoration: none; letter-spacing: 0.06em; }
+.back a:hover, .back a:focus-visible { color: var(--bg); background: var(--hud); outline: none; }
+
+/* ---------- Empty-state and error messages ---------- */
+.message { margin: 18vh 22px 0; text-align: center; font-size: 28px; }
+
+/* ==========================================================================
+   Cassette row: horizontal scroller with snapping
+   ========================================================================== */
+.cassette-row {
+  position: relative;       /* so JS can use offsetLeft for centering */
+  display: flex; align-items: center; gap: 8px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* Side padding lets the first and last cassettes reach the center;
+     top/bottom padding leaves room for the enlarged active cassette */
+  padding: 44px calc(50% - var(--tape-w) / 2);
+  scrollbar-width: thin; scrollbar-color: #444 transparent;
+}
+
+/* ---------- Side arrows over the row (the image points right; the left one is flipped) ---------- */
+.row-wrap { position: relative; }
+.row-arrow {
+  position: absolute; top: 50%; z-index: 2;
+  transform: translateY(-50%);
+  width: 44px; height: 66px; padding: 0;
+  border: 0; background: none; cursor: pointer;
+  opacity: 0.6;                       /* slightly grayed out */
+  filter: brightness(2.2);            /* lifts the gray so it shows on the dark page */
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.row-arrow img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.row-arrow-prev { left: 18px; }
+.row-arrow-prev img { transform: scaleX(-1); }
+.row-arrow-next { right: 18px; }
+.row-arrow:hover, .row-arrow:focus-visible { opacity: 1; filter: brightness(3); outline: none; }
+.row-arrow:disabled { opacity: 0.2; cursor: default; }
+
+/* ---------- One cassette (button + image + overlaid text) ---------- */
+.cassette {
+  position: relative; flex: none;
+  width: var(--tape-w); aspect-ratio: 902 / 574;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  container-type: inline-size;   /* lets text size in cqw, scaling with the cassette */
+  scroll-snap-align: center;
+  isolation: isolate;            /* keeps the tint and shadow layers inside the cassette */
+  /* Inactive look */
+  transform: perspective(1000px) scale(0.85);
+  filter: brightness(0.55) grayscale(0.45);
+  transition: transform 0.45s ease, filter 0.35s ease;
+}
+/* 3D: side cassettes turn toward the center, like a tape rack */
+.cassette.left-of-active  { transform: perspective(1000px) rotateY(24deg) scale(0.85); }
+.cassette.right-of-active { transform: perspective(1000px) rotateY(-24deg) scale(0.85); }
+/* 3D: the active cassette tips back slightly and casts a deeper shadow */
+.cassette.active {
+  transform: perspective(1000px) rotateX(7deg) scale(1.1);
+  filter: brightness(1) grayscale(0)
+          drop-shadow(0 6px 4px rgba(0, 0, 0, 0.55))
+          drop-shadow(0 22px 26px rgba(0, 0, 0, 0.6));
+}
+.cassette:focus-visible { outline: 2px solid var(--rec-red); outline-offset: 6px; }
+.cassette-img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 2.5cqw;
+  /* trims the cream paper around the photo so only the plastic shell shows */
+  clip-path: inset(0.4% 1.6% 1% 1.1% round 2.6cqw);
+}
+
+/* ---------- 3D: plastic thickness under the shell ----------
+   A dark slab peeks out below the cassette, like the side of the case. */
+.cassette::before {
+  content: ""; position: absolute; z-index: -1;
+  top: 0.4%; right: 1.6%; bottom: 1%; left: 1.1%;
+  border-radius: 2.6cqw;
+  background: linear-gradient(#2b2824, #0d0c0a);
+  transform: translateY(1.6cqw);
+  box-shadow: 0 0.6cqw 0 #050504;
+}
+
+/* ---------- 3D: glossy highlight across the plastic ---------- */
+.cassette-shine {
+  position: absolute;
+  top: 0.4%; right: 1.6%; bottom: 1%; left: 1.1%;
+  border-radius: 2.6cqw;
+  pointer-events: none;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 28%, transparent 45%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 30%);
+  box-shadow:
+    inset 0 0.4cqw 0 rgba(255, 255, 255, 0.12),   /* top edge catches the light */
+    inset 0 -0.5cqw 0 rgba(0, 0, 0, 0.35);         /* bottom edge in shadow */
+  mix-blend-mode: screen;
+}
+
+/* ---------- Color tints: each cassette gets a warm or cool cast ----------
+   A colored layer over the whole cassette (image, label text and song-count
+   patch together), blended with soft-light. The pattern repeats every 4 tapes:
+   warm, cool, extra warm, extra cool. Change the colors/opacity to adjust. */
+.cassette::after {
+  content: ""; position: absolute;
+  top: 0.4%; right: 1.6%; bottom: 1%; left: 1.1%;
+  border-radius: 2.6cqw;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: var(--tint, transparent);
+}
+.cassette:nth-child(4n + 1) { --tint: rgba(255, 150, 60, 0.45); }   /* warm */
+.cassette:nth-child(4n + 2) { --tint: rgba(70, 140, 255, 0.5); }    /* cool */
+.cassette:nth-child(4n + 3) { --tint: rgba(255, 95, 30, 0.7); }     /* extra warm */
+.cassette:nth-child(4n + 4) { --tint: rgba(40, 110, 255, 0.75); }   /* extra cool */
+
+/* ---------- Label strip: tags + date/image name (positions in % of the image) ---------- */
+.cassette-label {
+  position: absolute; left: 19%; top: 11%; width: 70%; height: 13%;
+  display: flex; flex-direction: column; justify-content: center;
+  color: var(--ink); text-align: left;
+}
+.label-tags, .label-meta {
+  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.label-tags { font: 4.6cqw/1.15 "Permanent Marker", cursive; }
+.label-meta {
+  font: 2.5cqw/1.2 Georgia, serif; font-variant: small-caps;
+  letter-spacing: 0.04em; color: #5a4a30;
+}
+
+/* ---------- Song count: gold patch over the printed "90" ---------- */
+.song-count {
+  position: absolute; left: 81%; top: 46%; width: 10%; height: 10%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(var(--gold-top), var(--gold-bottom));
+  color: var(--lime);
+  font: 800 5.6cqw/1 Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Spinning reels (shown on the active cassette only) ---------- */
+.reel {
+  position: absolute; top: 43.6%;
+  width: 11%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #f2ede2;
+  box-shadow: inset 0 0 0 0.4cqw #cfc6b4;
+  opacity: 0;               /* hidden: the photo's reels show through */
+  transition: opacity 0.35s ease;
+}
+.reel-left { left: 29.7%; }
+.reel-right { left: 70.3%; }
+.reel::before,
+.reel::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; }
+.reel::before { background: #1d1a16; }    /* dark center hole */
+.reel::after {                            /* six notches around the hole */
+  background: repeating-conic-gradient(#f2ede2 0deg 16deg, transparent 16deg 60deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 61%);
+          mask: radial-gradient(circle, transparent 0 60%, #000 61%);
+}
+.cassette.active .reel { opacity: 1; animation: spin 3s linear infinite; }
+@keyframes spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ==========================================================================
+   J-card: cream tracklist panel below the row
+   ========================================================================== */
+.jcard {
+  width: min(720px, calc(100% - 32px));
+  margin: 8px auto 0;
+  padding: 22px 26px 26px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font: 17px/1.4 Georgia, serif;
+}
+.jcard h2 {
+  margin: 0 0 14px; padding-bottom: 10px;
+  border-bottom: 2px solid rgba(31, 38, 56, 0.25);
+  font: 26px/1.2 "Permanent Marker", cursive;
+}
+.jcard ol { list-style: none; margin: 0; padding: 0; }
+.jcard li {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 0; border-bottom: 1px dashed rgba(31, 38, 56, 0.2);
+}
+.track-num { flex: none; font-family: "VT323", monospace; font-size: 20px; }
+.track-text { flex: 1; min-width: 0; }
+.jcard a { color: var(--ink); font-weight: bold; }
+.jcard a:hover { color: var(--stamp-red); }
+
+/* Matched tag as a rubber-stamp label */
+.stamp {
+  flex: none;
+  padding: 0 6px;
+  border: 1.5px solid var(--stamp-red); border-radius: 3px;
+  color: var(--stamp-red);
+  font: 13px/1.5 "VT323", monospace; text-transform: uppercase; letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Master list: side tab + centered pop-out
+   ========================================================================== */
+/* Tab fixed to the right edge of the screen */
+.list-tab {
+  position: fixed; right: 0; top: 50%; z-index: 45;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  padding: 14px 6px;
+  border: 1px solid rgba(233, 241, 228, 0.35); border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: rgba(11, 12, 11, 0.85);
+  color: var(--hud);
+  font: 20px "VT323", monospace; letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.list-tab:hover, .list-tab:focus-visible { background: var(--hud); color: var(--bg); outline: none; }
+
+/* The pop-out panel: cream paper like the J-card */
+.master-list {
+  width: min(520px, calc(100% - 40px));
+  max-height: 78vh;
+  padding: 22px 24px 18px;
+  border: 0; border-radius: 4px;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+.master-list::backdrop { background: rgba(0, 0, 0, 0.7); }
+.master-list h2 {
+  margin: 0 0 12px; padding-bottom: 8px; text-align: center;
+  border-bottom: 2px solid rgba(31, 38, 56, 0.25);
+  font: 30px/1.2 "Permanent Marker", cursive;
+}
+.master-close {
+  position: absolute; top: 8px; right: 12px;
+  border: 0; background: none; color: var(--ink);
+  font: 30px/1 "VT323", monospace; cursor: pointer;
+}
+.master-list ol { list-style: none; margin: 0; padding: 0; }
+
+/* One row: number, tags, then date and song count */
+.master-item {
+  display: grid; grid-template-columns: 2.2em 1fr; column-gap: 8px;
+  width: 100%; padding: 8px 6px; text-align: left;
+  border: 0; border-bottom: 1px dashed rgba(31, 38, 56, 0.2);
+  background: none; color: var(--ink); cursor: pointer;
+}
+.master-item:hover, .master-item:focus-visible { background: rgba(31, 38, 56, 0.08); outline: none; }
+.master-num { grid-row: span 2; font: 26px/1 "VT323", monospace; }
+.master-tags { font: 18px/1.25 "Permanent Marker", cursive; }
+.master-meta { font: 13px Georgia, serif; font-variant: small-caps; color: #5a4a30; }
+
+/* ---------- Phones: wider cassettes, smaller overlay text ---------- */
+@media (max-width: 600px) {
+  :root { --tape-w: 75vw; }
+  body { font-size: 20px; }
+  .corner { font-size: 20px; }
+  .logo img { height: 30px; }
+  .row-arrow { width: 26px; height: 40px; }
+  .row-arrow-prev { left: 6px; }
+  .row-arrow-next { right: 6px; }
+  .jcard { padding: 16px; font-size: 15px; }
+  .jcard li { flex-wrap: wrap; }
+}
+
+/* ---------- Reduced motion: stop the spin, flicker and blink ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .crt, .rec-dot { animation: none; }
+  .cassette.active .reel { animation: none; }
+  .tracking-line { animation: none; display: none; }
+}

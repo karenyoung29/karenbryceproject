@@ -1,46 +1,128 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your playlists - Stillframe</title>
-  <style>
-    body { max-width: 800px; margin: 48px auto; padding: 0 24px; color: #252b2a; background: #f3f1e9; font: 16px "Segoe UI", Arial, sans-serif; }
-    a { color: #355a4b; }
-    h1 { color: #253e38; font: 500 2.5rem Georgia, serif; }
-    article { margin: 18px 0; padding: 20px; border: 1px solid #e5e0d4; border-radius: 14px; background: #fffefa; }
-    h2 { margin-top: 0; color: #30483e; font: 500 1.35rem Georgia, serif; }
-    li { margin: 8px 0; }
-    small { display: block; margin-top: 6px; color: #748078; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=VT323&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cassettes.css') }}">
 </head>
 <body>
-  <p><a href="/">← Make a playlist</a></p>
-  <h1>Your playlists</h1>
-  {% if read_error %}
-    <p>Your saved playlists couldn't be read.</p>
-  {% elif playlists %}
-    {% for playlist in playlists %}
-      {% if playlist is not mapping %}
-      <article>
-        <p>This playlist couldn't be read.</p>
-      </article>
-      {% else %}
-      <article>
-        <h2>{{ playlist.image_name }}</h2>
-        <p>Tags: {{ playlist.tags | join(", ") }}</p>
-        <ul>
-          {% for song in playlist.songs %}
-            <li><a href="{{ song.url }}" target="_blank" rel="noopener noreferrer">{{ song.name }}</a> — {{ song.artist }}</li>
+  <!-- CRT overlay: scanlines, vignette and flicker over the whole page -->
+  <div class="crt" aria-hidden="true"></div>
+
+  <!-- Old tape tracking line that rolls from top to bottom behind the content -->
+  <div class="tracking-line" aria-hidden="true"></div>
+
+  <!-- Viewfinder corner text -->
+  <div class="corner corner-tl"><span class="rec-dot" aria-hidden="true"></span> REC</div>
+  <div class="corner corner-tr" id="timecode" aria-hidden="true">00:00:00</div>
+  <div class="corner corner-bl">SAVED PLAYLISTS</div>
+  <div class="corner corner-br">TAPES: {{ playlists | length }}</div>
+
+  <!-- Music Moment logo at the top -->
+  <header class="logo">
+    <img src="{{ url_for('static', filename='music-moment-logo.png') }}" alt="Music Moment">
+  </header>
+
+  <nav class="back"><a href="/">← Make a playlist</a></nav>
+
+  <main>
+    <h1 class="visually-hidden">Your playlists</h1>
+    {% if read_error %}
+      <p class="message">Your saved playlists couldn't be read.</p>
+    {% elif playlists %}
+      <!-- Button on the right edge that opens the master list -->
+      <button type="button" class="list-tab" id="listTab">ALL TAPES</button>
+
+      <!-- Master list: every playlist in a centered pop-out; pick one to jump to it -->
+      <dialog class="master-list" id="masterList" aria-labelledby="masterListTitle">
+        <button type="button" class="master-close" id="masterClose" aria-label="Close list">×</button>
+        <h2 id="masterListTitle">Playlists</h2>
+        <ol>
+          {% for playlist in playlists %}
+          <li>
+            <button type="button" class="master-item" data-index="{{ loop.index0 }}">
+              <span class="master-num">{{ loop.index }}</span>
+              {% if playlist is not mapping %}
+              <span class="master-tags">This playlist couldn't be read.</span>
+              {% else %}
+              <span class="master-tags">{{ (playlist.tags or []) | join(" · ") }}</span>
+              <span class="master-meta">{{ (playlist.created_at or "")[:10] }} · {{ (playlist.songs or []) | length }} songs</span>
+              {% endif %}
+            </button>
+          </li>
           {% endfor %}
-        </ul>
-        <small>Created {{ playlist.created_at }}</small>
-      </article>
-      {% endif %}
-    {% endfor %}
-  {% else %}
-    <p>No playlists yet. Choose an image to get started.</p>
-  {% endif %}
+        </ol>
+      </dialog>
+
+      <!-- Cassette row with grayed-out arrows on each side -->
+      <div class="row-wrap">
+      <button type="button" class="row-arrow row-arrow-prev" id="arrowPrev" aria-label="Previous playlist">
+        <img src="{{ url_for('static', filename='arrow.png') }}" alt="">
+      </button>
+      <button type="button" class="row-arrow row-arrow-next" id="arrowNext" aria-label="Next playlist">
+        <img src="{{ url_for('static', filename='arrow.png') }}" alt="">
+      </button>
+      <div class="cassette-row" id="cassetteRow">
+        {% for playlist in playlists %}
+          {% if playlist is not mapping %}
+          <button type="button" class="cassette" data-index="{{ loop.index0 }}" aria-label="Unreadable playlist">
+            <img class="cassette-img" src="{{ url_for('static', filename='cassette.png') }}" alt="">
+            <span class="cassette-shine" aria-hidden="true"></span>
+            <span class="cassette-label">
+              <span class="label-tags">This playlist couldn't be read.</span>
+            </span>
+          </button>
+          {% else %}
+          {% set tags = playlist.tags or [] %}
+          <button type="button" class="cassette" data-index="{{ loop.index0 }}"
+                  aria-label="Playlist: {{ tags | join(', ') if tags else 'no tags' }}">
+            <img class="cassette-img" src="{{ url_for('static', filename='cassette.png') }}" alt="">
+            <span class="cassette-shine" aria-hidden="true"></span>
+            <span class="cassette-label">
+              <span class="label-tags">{{ tags | join(" · ") }}</span>
+              <span class="label-meta">{{ (playlist.created_at or "")[:10] }} · {{ playlist.image_name }}</span>
+            </span>
+            <span class="song-count">{{ (playlist.songs or []) | length }}</span>
+            <span class="reel reel-left" aria-hidden="true"></span>
+            <span class="reel reel-right" aria-hidden="true"></span>
+          </button>
+          {% endif %}
+        {% endfor %}
+      </div>
+      </div>
+
+      <!-- J-card: the tracklist of the active cassette (JS shows one at a time) -->
+      <section class="jcard" aria-live="polite">
+        {% for playlist in playlists %}
+          {% if playlist is not mapping %}
+          <div class="tracklist" data-index="{{ loop.index0 }}" hidden>
+            <p>This playlist couldn't be read.</p>
+          </div>
+          {% else %}
+          <div class="tracklist" data-index="{{ loop.index0 }}" hidden>
+            <h2>{{ (playlist.tags or []) | join(" · ") }}</h2>
+            <ol>
+              {% for song in playlist.songs or [] %}
+              <li>
+                <span class="track-num">{{ "%02d" | format(loop.index) }}.</span>
+                <span class="track-text"><a href="{{ song.url }}" target="_blank" rel="noopener noreferrer">{{ song.name }}</a> — {{ song.artist }}</span>
+                {% if song.matched_tag %}<span class="stamp">{{ song.matched_tag }}</span>{% endif %}
+              </li>
+              {% endfor %}
+            </ol>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </section>
+    {% else %}
+      <p class="message">No playlists yet. Choose an image to get started.</p>
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='cassettes.js') }}" defer></script>
 </body>
 </html>
