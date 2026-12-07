@@ -59,4 +59,5 @@ the 2–3 changes you'd make next, most important first, and what each would fix
 
 
 # Demo Video
-## TODO!
+
+<video controls src="../Screen Recording 2026-12-06 compressed.mp4" title="Title"></video>
