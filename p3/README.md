@@ -57,6 +57,7 @@ The Last.FM API now needs a payment for the API key when it used to be free so i
 ## TODO!
 the 2–3 changes you'd make next, most important first, and what each would fix. At least one should come from your testing with people. Example: "Testers didn't notice the save button, so we'd move it next to each result."
 
+One thing we’d change would be to make the header stay at the top when you scroll. This would fix being confused about where the playlists route is. Another change we'd make is adding some sort of functionality to export playlists because of some feedback we got from testers asking for it.
 
 # Demo Video
 
