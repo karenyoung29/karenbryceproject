@@ -38,18 +38,20 @@ Copy-Item .env.example .env
 # LastFmKey=your_lastfm_api_key_here
 
 6. Start the Flask app:
-python app.py
+python3 app.py
 
 7. Open http://127.0.0.1:5000 in your browser.
 
 
 # Hand-Written vs. AI-Generated
-## TODO! 
-a one-sentence summary and a link to your P3/ai_use.md with more details.
+
+A lot of the routes and functions were written by AI and we just tweaked stuff like messages outputted to users.
+[ai_use_p3](ai_use_p3.md)
+
 
 # Limitations
-## TODO!
-2–4 things it doesn't do well yet, and why. Think about: data (an API with gaps, rate limits, only one city), people (who it doesn't work for yet), and failures you know about but didn't fix. Example: "The trail API has no data outside Washington, so the app only works for local hikes."
+
+The Last.FM API now needs a payment for the API key when it used to be free so it now costs money to keep this app running. Additionally, the Gemini API counts rate limits as shared by the whole project on the free tier, so everyone who uses the service is adding to the shared rate limit. There is also no way to export a playlist out of this project, which limits ease of use.
 
 # Next steps
 ## TODO!

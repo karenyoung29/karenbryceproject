@@ -1,0 +1,46 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your playlists - Stillframe</title>
+  <style>
+    body { max-width: 800px; margin: 48px auto; padding: 0 24px; color: #252b2a; background: #f3f1e9; font: 16px "Segoe UI", Arial, sans-serif; }
+    a { color: #355a4b; }
+    h1 { color: #253e38; font: 500 2.5rem Georgia, serif; }
+    article { margin: 18px 0; padding: 20px; border: 1px solid #e5e0d4; border-radius: 14px; background: #fffefa; }
+    h2 { margin-top: 0; color: #30483e; font: 500 1.35rem Georgia, serif; }
+    li { margin: 8px 0; }
+    small { display: block; margin-top: 6px; color: #748078; }
+  </style>
+</head>
+<body>
+  <p><a href="/">← Make a playlist</a></p>
+  <h1>Your playlists</h1>
+  {% if read_error %}
+    <p>Your saved playlists couldn't be read.</p>
+  {% elif playlists %}
+    {% for playlist in playlists %}
+      {% if playlist is not mapping %}
+      <article>
+        <p>This playlist couldn't be read.</p>
+      </article>
+      {% else %}
+      <article>
+        <h2>{{ playlist.image_name }}</h2>
+        <p>Tags: {{ playlist.tags | join(", ") }}</p>
+        <ul>
+          {% for song in playlist.songs %}
+            <li><a href="{{ song.url }}" target="_blank" rel="noopener noreferrer">{{ song.name }}</a> — {{ song.artist }}</li>
+          {% endfor %}
+        </ul>
+        <small>Created {{ playlist.created_at }}</small>
+      </article>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <p>No playlists yet. Choose an image to get started.</p>
+  {% endif %}
+</body>
+</html>

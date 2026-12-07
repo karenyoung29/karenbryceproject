@@ -1,0 +1,294 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stillframe - music from a moment</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #252b2a;
+      background: #f3f1e9;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 1080px; margin: auto; padding: 26px 28px;
+    }
+    .brand { color: #253e38; font-size: 1.15rem; font-weight: 750; letter-spacing: .04em; }
+    header a { color: #52635c; text-decoration: none; font-size: .92rem; }
+    main { max-width: 1080px; margin: 18px auto 80px; padding: 0 28px; }
+    .intro { max-width: 660px; margin: 0 auto 34px; text-align: center; }
+    .eyebrow { color: #8a6743; font-size: .75rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 10px 0; color: #253e38; font-family: Georgia, serif; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 500; }
+    .intro p { color: #67736d; line-height: 1.65; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .panel {
+      min-width: 0; padding: 24px; border: 1px solid #e5e0d4; border-radius: 18px;
+      background: #fffefa; box-shadow: 0 12px 35px #3142380b;
+    }
+    .step-title { display: flex; gap: 10px; align-items: center; margin: 0 0 16px; color: #30483e; font-size: 1rem; }
+    .step-number {
+      display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%;
+      background: #e8eee8; color: #3c6557; font-size: .8rem;
+    }
+    .upload-box {
+      display: grid; min-height: 214px; place-items: center; overflow: hidden;
+      border: 1.5px dashed #b7c3b9; border-radius: 13px; background: #f8f8f2; text-align: center;
+    }
+    .upload-box img { display: none; width: 100%; height: 214px; object-fit: cover; }
+    .upload-prompt { padding: 24px; color: #69756e; line-height: 1.6; }
+    .upload-prompt strong { display: block; margin-bottom: 5px; color: #344b40; }
+    input[type=file] { display: none; }
+    .button, .file-button {
+      display: inline-flex; min-height: 42px; align-items: center; justify-content: center;
+      padding: 0 18px; border: 0; border-radius: 9px; background: #355a4b;
+      color: white; cursor: pointer; font: inherit; font-weight: 650; text-decoration: none;
+    }
+    .button:hover, .file-button:hover { background: #29493d; }
+    .button:disabled { cursor: wait; opacity: .58; }
+    .button.secondary { border: 1px solid #d6ddd4; background: #fffefa; color: #355a4b; }
+    .button.secondary:hover { background: #f3f6f0; }
+    .full { width: 100%; margin-top: 14px; }
+    .hint { margin: 10px 0 0; color: #818981; font-size: .82rem; }
+    .tag-list { display: flex; min-height: 72px; align-content: flex-start; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px;
+      border-radius: 999px; background: #e9f0e9; color: #365447; font-size: .87rem;
+    }
+    .tag.user { background: #f4e9d8; color: #76552d; }
+    .tag button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 1rem; }
+    .tag-note { margin: -5px 0 15px; color: #7d867e; font-size: .82rem; }
+    .tag-entry { display: flex; gap: 8px; margin-top: 12px; }
+    .tag-entry input {
+      min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #dce0d8;
+      border-radius: 9px; background: white; font: inherit;
+    }
+    .playlist { margin-top: 22px; }
+    .playlist:empty { display: none; }
+    .playlist-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .playlist-heading h2 { margin: 0; color: #253e38; font-family: Georgia, serif; font-weight: 500; }
+    .song-list { display: grid; gap: 8px; margin-top: 14px; }
+    .song {
+      display: flex; justify-content: space-between; gap: 14px; align-items: center;
+      padding: 12px 14px; border: 1px solid #ece8de; border-radius: 10px;
+    }
+    .song a { color: #304f43; font-weight: 650; text-decoration: none; }
+    .song a:hover { text-decoration: underline; }
+    .song small { display: block; margin-top: 3px; color: #7a837c; }
+    .song-tag { flex: 0 0 auto; color: #806544; font-size: .78rem; }
+    .status { min-height: 22px; margin: 12px 0 0; color: #617168; font-size: .88rem; }
+    .status.error { color: #a23e35; }
+    .hidden { display: none !important; }
+    @media (max-width: 780px) {
+      .steps { grid-template-columns: 1fr; }
+      .upload-box, .upload-box img { min-height: 190px; height: 190px; }
+      main { margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">STILLFRAME</div>
+    <a href="/playlists">Your playlists</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">A soundtrack for what you see</div>
+      <h1>Make a playlist from a moment.</h1>
+      <p>Share an image, shape its mood with a few tags, and find songs that feel like it.</p>
+    </section>
+    <section class="steps" aria-label="Playlist creation steps">
+      <article class="panel">
+        <h2 class="step-title"><span class="step-number">1</span> Choose an image</h2>
+        <label class="upload-box" for="image">
+          <span class="upload-prompt" id="upload-prompt">
+            <strong>Drop your inspiration here</strong>
+            or choose a JPG or PNG, up to 10 MB
+          </span>
+          <img id="preview" alt="Your selected inspiration image">
+        </label>
+        <input id="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        <button class="button full" id="analyze" type="button" disabled>Analyze image</button>
+        <p class="hint" id="image-name"></p>
+      </article>
+      <article class="panel">
+        <h2 class="step-title"><span class="step-number">2</span> Set the mood</h2>
+        <p class="tag-note">Here are the moods we thought of. Edit them as you like.</p>
+        <div class="tag-list" id="tags" aria-live="polite"></div>
+        <div class="tag-entry">
+          <input id="new-tag" type="text" maxlength="40" placeholder="Add a mood or genre" aria-label="New mood or genre">
+          <button class="button secondary" id="add-tag" type="button">Add</button>
+        </div>
+        <button class="button full" id="make-playlist" type="button" disabled>Make playlist</button>
+      </article>
+      <article class="panel">
+        <h2 class="step-title"><span class="step-number">3</span> Find your songs</h2>
+        <p class="tag-note">Your playlist will appear here, with links to Last.fm.</p>
+        <div id="playlist" class="playlist"></div>
+        <p class="status" id="status" role="status" aria-live="polite">Start by choosing an image.</p>
+      </article>
+    </section>
+  </main>
+  <script>
+    const imageInput = document.getElementById("image");
+    const preview = document.getElementById("preview");
+    const uploadPrompt = document.getElementById("upload-prompt");
+    const analyzeButton = document.getElementById("analyze");
+    const makeButton = document.getElementById("make-playlist");
+    const tagInput = document.getElementById("new-tag");
+    const tagList = document.getElementById("tags");
+    const statusText = document.getElementById("status");
+    const playlistBox = document.getElementById("playlist");
+    let imageFile = null;
+    let tags = [];
+    let previewUrl = null;
+
+    function setStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle("error", isError);
+    }
+
+    function renderTags() {
+      tagList.replaceChildren();
+      tags.forEach((tag, index) => {
+        const chip = document.createElement("span");
+        chip.className = `tag${tag.source === "user" ? " user" : ""}`;
+        const name = document.createElement("span");
+        name.textContent = tag.name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Remove ${tag.name}`);
+        remove.textContent = "×";
+        remove.addEventListener("click", () => {
+          tags.splice(index, 1);
+          renderTags();
+        });
+        chip.append(name, remove);
+        tagList.append(chip);
+      });
+      makeButton.disabled = tags.length === 0;
+      document.getElementById("add-tag").disabled = tags.length >= 6;
+    }
+
+    function addTag() {
+      const name = tagInput.value.trim().replace(/\s+/g, " ");
+      if (!name || tags.length >= 6 || tags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) return;
+      tags.push({name, source: "user"});
+      tagInput.value = "";
+      renderTags();
+    }
+
+    document.getElementById("add-tag").addEventListener("click", addTag);
+    tagInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addTag();
+      }
+    });
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+      const validType = ["image/jpeg", "image/png"].includes(file.type);
+      if (!validType || file.size > 10 * 1024 * 1024) {
+        imageInput.value = "";
+        imageFile = null;
+        analyzeButton.disabled = true;
+        setStatus("Choose a JPG or PNG image that is no larger than 10 MB.", true);
+        return;
+      }
+      imageFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      preview.style.display = "block";
+      uploadPrompt.classList.add("hidden");
+      document.getElementById("image-name").textContent = file.name;
+      analyzeButton.disabled = false;
+      tags = [];
+      renderTags();
+      playlistBox.replaceChildren();
+      setStatus("Image ready. Analyze it to find its mood.");
+    });
+
+    analyzeButton.addEventListener("click", async () => {
+      if (!imageFile) return;
+      const body = new FormData();
+      body.append("image", imageFile);
+      analyzeButton.disabled = true;
+      setStatus("Reading image...");
+      try {
+        const response = await fetch("/tags", {method: "POST", body});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not analyze the image.");
+        tags = result.tags.map(name => ({name, source: "ai"}));
+        renderTags();
+        setStatus("Review the tags, then make your playlist.");
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        analyzeButton.disabled = false;
+      }
+    });
+
+    makeButton.addEventListener("click", async () => {
+      if (!imageFile || tags.length === 0) return;
+      makeButton.disabled = true;
+      playlistBox.replaceChildren();
+      setStatus("Finding songs that match...");
+      try {
+        const response = await fetch("/playlist", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({image_name: imageFile.name, tags: tags.map(tag => tag.name)})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not make a playlist.");
+        renderPlaylist(result);
+        setStatus("Saved your playlist");
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        makeButton.disabled = tags.length === 0;
+      }
+    });
+
+    function renderPlaylist(playlist) {
+      const heading = document.createElement("div");
+      heading.className = "playlist-heading";
+      const title = document.createElement("h2");
+      title.textContent = "Your image-inspired playlist";
+      heading.append(title);
+      const matchedTags = document.createElement("p");
+      matchedTags.className = "tag-note";
+      matchedTags.textContent = `For: ${playlist.tags.join(", ")}`;
+      const list = document.createElement("div");
+      list.className = "song-list";
+      playlist.songs.forEach(song => {
+        const row = document.createElement("div");
+        row.className = "song";
+        const details = document.createElement("div");
+        const link = document.createElement("a");
+        link.href = song.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = song.name;
+        const artist = document.createElement("small");
+        artist.textContent = song.artist;
+        details.append(link, artist);
+        const match = document.createElement("span");
+        match.className = "song-tag";
+        match.textContent = song.matched_tag;
+        row.append(details, match);
+        list.append(row);
+      });
+      playlistBox.replaceChildren(heading, matchedTags, list);
+    }
+  </script>
+</body>
+</html>
